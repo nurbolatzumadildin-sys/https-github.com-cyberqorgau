@@ -1,0 +1,314 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
+
+/* ── Токены темы ─────────────────────────────────────────────────────────── */
+:root,
+.dark {
+  --cq-bg: #071426;
+  --cq-bg-2: #10243d;
+  --cq-fg: #ffffff;
+  --cq-fg-2: #c9d6e6;
+  --cq-muted: #8ea3bd;
+  --cq-card: rgba(16, 36, 61, 0.62);
+  --cq-card-hi: rgba(255, 255, 255, 0.06);
+  --cq-card-solid: #0f2138;
+  --cq-line: rgba(255, 255, 255, 0.09);
+  --cq-line-strong: rgba(255, 255, 255, 0.16);
+  --cq-input: rgba(7, 20, 38, 0.72);
+  --cq-accent: #20d6cf;
+  --cq-accent-ink: #20d6cf;
+  --cq-accent-2: #2f8cff;
+  --cq-accent-3: #18e07a;
+  --cq-on-accent: #04121f;
+  --cq-danger: #ff4d5e;
+  --cq-danger-ink: #ff6b79;
+  --cq-warning: #ffc53d;
+  --cq-warning-ink: #ffd166;
+  --cq-safe: #22d07a;
+  --cq-safe-ink: #3ee08f;
+  --cq-unknown: #8a9bb4;
+  --cq-unknown-ink: #a9b8cc;
+  --cq-glow-1: rgba(24, 224, 122, 0.22);
+  --cq-glow-2: rgba(47, 140, 255, 0.26);
+  --cq-glow-3: rgba(32, 214, 207, 0.16);
+  --cq-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+.light {
+  --cq-bg: #eef4f9;
+  --cq-bg-2: #ffffff;
+  --cq-fg: #0a1a2f;
+  --cq-fg-2: #24384f;
+  --cq-muted: #55697f;
+  --cq-card: rgba(255, 255, 255, 0.78);
+  --cq-card-hi: rgba(255, 255, 255, 0.9);
+  --cq-card-solid: #ffffff;
+  --cq-line: rgba(10, 26, 47, 0.09);
+  --cq-line-strong: rgba(10, 26, 47, 0.16);
+  --cq-input: rgba(255, 255, 255, 0.95);
+  --cq-accent: #20d6cf;
+  --cq-accent-ink: #0b8a85;
+  --cq-accent-2: #2f8cff;
+  --cq-accent-3: #12b866;
+  --cq-on-accent: #04121f;
+  --cq-danger: #e5384a;
+  --cq-danger-ink: #c62536;
+  --cq-warning: #f0a500;
+  --cq-warning-ink: #9a6400;
+  --cq-safe: #18b866;
+  --cq-safe-ink: #0d8a4b;
+  --cq-unknown: #6f8199;
+  --cq-unknown-ink: #4d5f76;
+  --cq-glow-1: rgba(24, 224, 122, 0.16);
+  --cq-glow-2: rgba(47, 140, 255, 0.16);
+  --cq-glow-3: rgba(32, 214, 207, 0.14);
+  --cq-shadow: 0 18px 40px -22px rgba(10, 26, 47, 0.35);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--cq-bg);
+  --color-bg-2: var(--cq-bg-2);
+  --color-fg: var(--cq-fg);
+  --color-fg-2: var(--cq-fg-2);
+  --color-muted: var(--cq-muted);
+  --color-card: var(--cq-card);
+  --color-card-solid: var(--cq-card-solid);
+  --color-line: var(--cq-line);
+  --color-line-strong: var(--cq-line-strong);
+  --color-input: var(--cq-input);
+  --color-accent: var(--cq-accent);
+  --color-accent-ink: var(--cq-accent-ink);
+  --color-accent-2: var(--cq-accent-2);
+  --color-accent-3: var(--cq-accent-3);
+  --color-on-accent: var(--cq-on-accent);
+  --color-danger: var(--cq-danger);
+  --color-danger-ink: var(--cq-danger-ink);
+  --color-warning: var(--cq-warning);
+  --color-warning-ink: var(--cq-warning-ink);
+  --color-safe: var(--cq-safe);
+  --color-safe-ink: var(--cq-safe-ink);
+  --color-unknown: var(--cq-unknown);
+  --color-unknown-ink: var(--cq-unknown-ink);
+}
+
+@theme {
+  --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius-4xl: 2rem;
+  --animate-spin-slow: spin 6s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes scanline {
+  0% {
+    top: 6%;
+  }
+  50% {
+    top: 92%;
+  }
+  100% {
+    top: 6%;
+  }
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -400;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes aurora {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) scale(1.06);
+  }
+}
+
+/* ── База ────────────────────────────────────────────────────────────────── */
+html {
+  background: var(--cq-bg);
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--cq-bg);
+  color: var(--cq-fg);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--cq-accent) 35%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cq-accent);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* ── Утилиты ─────────────────────────────────────────────────────────────── */
+@utility glass {
+  background: linear-gradient(180deg, var(--cq-card-hi), transparent 42%), var(--cq-card);
+  border: 1px solid var(--cq-line);
+  box-shadow: var(--cq-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+@utility glass-strong {
+  background: linear-gradient(180deg, var(--cq-card-hi), transparent 50%), var(--cq-card-solid);
+  border: 1px solid var(--cq-line-strong);
+  box-shadow: var(--cq-shadow);
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--cq-accent-3) 0%, var(--cq-accent) 45%, var(--cq-accent-2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-accent-gradient {
+  background: linear-gradient(120deg, var(--cq-accent-3) 0%, var(--cq-accent) 50%, var(--cq-accent-2) 100%);
+}
+
+@utility glow-accent {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--cq-accent) 40%, transparent),
+    0 10px 40px -8px color-mix(in oklab, var(--cq-accent) 55%, transparent);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+@utility break-url {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Фон «аврора» как в референсе: свечение зелёным, бирюзовым и синим */
+.cq-aurora {
+  position: fixed;
+  inset: -10%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 45% at 0% 0%, var(--cq-glow-1), transparent 62%),
+    radial-gradient(50% 42% at 100% 8%, var(--cq-glow-2), transparent 62%),
+    radial-gradient(70% 55% at 55% 110%, var(--cq-glow-3), transparent 62%);
+  animation: aurora 18s ease-in-out infinite;
+}
+
+.cq-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--cq-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cq-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(70% 60% at 50% 0%, black, transparent 75%);
+  opacity: 0.45;
+}
+
+.cq-pulse-ring {
+  animation: pulse-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+.cq-sweep {
+  animation: sweep 2.6s linear infinite;
+}
+
+.cq-scanline {
+  animation: scanline 2.8s ease-in-out infinite;
+}
+
+.cq-dash {
+  stroke-dasharray: 6 10;
+  animation: dash 6s linear infinite;
+}
+
+.cq-skeleton {
+  background: linear-gradient(90deg, var(--cq-card) 25%, var(--cq-card-hi) 50%, var(--cq-card) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
