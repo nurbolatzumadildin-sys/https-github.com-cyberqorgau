@@ -43,7 +43,18 @@ export function SourceCard({ s }: { s: SourceResult }) {
     lines.push(["", t(d.sources.vtEngines, { m: det.stats.malicious, s: det.stats.suspicious, h: det.stats.harmless, u: det.stats.undetected })]);
     if (det.lastAnalysisDate) lines.push([d.sources.vtDate, formatDateTime(det.lastAnalysisDate, locale)]);
   }
-  const reportUrl = det?.kind === "urlhaus" ? det.reference : det?.kind === "virustotal" ? det.permalink : undefined;
+  if (det?.kind === "phishing_database") {
+    if (det.found && det.matchedDomain) lines.push([d.sources.pdbMatched, det.matchedDomain]);
+    lines.push(["", t(d.sources.pdbInfo, { n: det.entries.toLocaleString(locale === "kk" ? "kk-KZ" : "ru-RU"), date: det.updatedAt ? formatDateTime(det.updatedAt, locale) : "—" })]);
+  }
+  const reportUrl =
+    det?.kind === "urlhaus"
+      ? det.reference
+      : det?.kind === "virustotal"
+        ? det.permalink
+        : det?.kind === "phishing_database"
+          ? "https://github.com/Phishing-Database/Phishing.Database"
+          : undefined;
 
   const note =
     s.status === "error" && s.error
@@ -87,7 +98,7 @@ export function SourceCard({ s }: { s: SourceResult }) {
         )}
         {reportUrl && (
           <a href={reportUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-semibold text-accent-ink hover:underline">
-            {d.sources.openReport}
+            {det?.kind === "phishing_database" ? d.sources.pdbProject : d.sources.openReport}
             <ExternalLink className="size-3.5" />
           </a>
         )}

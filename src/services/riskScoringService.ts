@@ -52,6 +52,7 @@ export const WEIGHTS = {
   vt_malicious: 60,
   vt_flagged_few: 20,
   vt_suspicious: 10,
+  phishdb_listed: 70,
   scheme_http: 5,
   ip_host: 25,
   ip_obfuscated: 15,
@@ -350,6 +351,8 @@ export function sourceFindings(sources: SourceResult[], vtThreshold = 3): Findin
         const sigs = [...new Set(d.payloads.map((x) => x.signature).filter(Boolean))].slice(0, 3).join(", ");
         out.push(f("urlhaus_payloads", 0, "high", { count: d.payloadCount, signatures: sigs || "—" }));
       }
+    } else if (d.kind === "phishing_database" && d.found) {
+      out.push(f("phishdb_listed", WEIGHTS.phishdb_listed, "critical", { domain: d.matchedDomain ?? "" }));
     } else if (d.kind === "virustotal" && d.found && d.stats) {
       const total = d.stats.malicious + d.stats.suspicious + d.stats.harmless + d.stats.undetected;
       if (d.stats.malicious >= vtThreshold)

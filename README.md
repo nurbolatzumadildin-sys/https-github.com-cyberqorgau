@@ -16,7 +16,7 @@ CyberQorgau проверяет интернет-ссылки и QR-коды на
 
 | Раздел | Что делает |
 |---|---|
-| **URL Scanner** | Проверка через **Google Web Risk** (SOCIAL_ENGINEERING, MALWARE, UNWANTED_SOFTWARE), **URLhaus** (POST `/v1/url/`, `Auth-Key`), **VirusTotal v3** (выключен по умолчанию, только существующие отчёты; новое сканирование — по согласию). Источники опрашиваются параллельно, у каждого свой тайм-аут; падение одного не ломает проверку. |
+| **URL Scanner** | **Phishing.Database** — открытая база ~390 тыс. активных фишинговых доменов (MIT): работает **без ключей**, список скачивается и обновляется раз в 6 часов, сверка выполняется **локально** (адрес никуда не отправляется). Плюс проверка через **Google Web Risk** (SOCIAL_ENGINEERING, MALWARE, UNWANTED_SOFTWARE), **URLhaus** (POST `/v1/url/`, `Auth-Key`), **VirusTotal v3** (выключен по умолчанию, только существующие отчёты; новое сканирование — по согласию). Источники опрашиваются параллельно, у каждого свой тайм-аут; падение одного не ломает проверку. |
 | **Risk Scoring Engine** | Собственная шкала 0–100 (0–29 / 30–69 / 70–100). 30+ признаков: IP вместо домена, закодированный IP, символ `@`, Unicode-гомографы, смешение алфавитов, опечатки в брендах (kaspl.kz, paypa1.com), бренд в поддомене, сокращатели, редиректы в параметрах, подозрительные зоны, `.apk/.exe`, двойные расширения, бесплатный хостинг и др. **Каждый балл объяснён.** |
 | **Результат** | Статус, балл, цветной индикатор, карточки источников (статус, ошибки, детали URLhaus/VT), разбор баллов, рекомендации, дата/время, повторная проверка, копирование отчёта (ссылка «обезврежена»: `hxxps://example[.]com`). 4 варианта: Опасно · Подозрительно · Низкий риск · Не удалось проверить. |
 | **QR Scanner** | ZXing, камера (с переключением) или загрузка изображения. URL → сразу на проверку, **никогда не открывается**. Текст, Wi-Fi, телефон, e-mail, vCard, платёжные данные показываются отдельно. |
@@ -70,7 +70,7 @@ cyberqorgau/
 ├── public/sw.js, public/icons/      # Service Worker, иконки
 ├── supabase/migrations/001_init.sql # таблица + RLS + функция статистики
 ├── capacitor.config.ts, capacitor-shell/, android/   # Android
-├── tests/                           # Vitest: 153 теста
+├── tests/                           # Vitest: 167 тестов
 ├── scripts/                         # генерация иконок, E2E smoke-тест
 └── .env.example
 ```
@@ -121,7 +121,8 @@ npm run typecheck
 
 | Переменная | Обязательна | Где получить |
 |---|---|---|
-| `GOOGLE_WEB_RISK_API_KEY` | **Да** (основной источник по фишингу) | [Google Cloud Console](https://console.cloud.google.com/) → создать проект → *APIs & Services → Library* → **Web Risk API** → Enable → *Credentials → Create credentials → API key* → ограничьте ключ: *API restrictions → Web Risk API*. Нужен биллинг-аккаунт. Docs: https://cloud.google.com/web-risk/docs/lookup-api |
+| `PHISHING_DB_ENABLED` | Нет (по умолчанию `true`) | Открытая база Phishing.Database — без ключа. Нужен доступ к `raw.githubusercontent.com`. `CQ_DATA_DIR` — папка для кэша списка. |
+| `GOOGLE_WEB_RISK_API_KEY` | Рекомендуется (крупнейшая база Google) | [Google Cloud Console](https://console.cloud.google.com/) → создать проект → *APIs & Services → Library* → **Web Risk API** → Enable → *Credentials → Create credentials → API key* → ограничьте ключ: *API restrictions → Web Risk API*. Нужен биллинг-аккаунт. Docs: https://cloud.google.com/web-risk/docs/lookup-api |
 | `URLHAUS_AUTH_KEY` | Рекомендуется | Бесплатно: https://auth.abuse.ch/ (вход через GitHub/Google/LinkedIn/X) → скопировать **Auth-Key**. |
 | `VIRUSTOTAL_API_KEY` + `VIRUSTOTAL_ENABLED=true` + `VIRUSTOTAL_LICENSE_CONFIRMED=true` | Нет (выкл. по умолчанию) | Профиль на https://www.virustotal.com → *API key*. **Public API запрещено использовать в коммерческих продуктах** — включайте только для некоммерческого использования или с Premium-лицензией. `VIRUSTOTAL_ALLOW_SUBMIT=true` разрешает новые сканирования (по согласию пользователя). Лимиты: `VIRUSTOTAL_REQUESTS_PER_MINUTE` (4), `..._PER_DAY` (500). |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Нет (для общей статистики) | https://supabase.com → проект → *Project Settings → API*. Выполните `supabase/migrations/001_init.sql` в *SQL Editor*. |
@@ -239,7 +240,7 @@ npm run desktop:dev
 
 ## 8. Результаты тестирования
 
-### Модульные и интеграционные тесты (Vitest) — **153 / 153 пройдено**
+### Модульные и интеграционные тесты (Vitest) — **167 / 167 пройдено**
 
 ```bash
 npm test
@@ -250,8 +251,9 @@ npm test
 | `urlValidation.test.ts` | корректный / некорректный URL, `javascript:`/`data:`/`file:`, IP вместо домена, закодированный IP (десятичный/hex/octal), все приватные диапазоны IPv4/IPv6, Unicode-домены и `.рф`, HTTP/HTTPS, редиректы в параметрах и пути, приватные параметры, удаление фрагмента и логина |
 | `riskScoring.test.ts` | отсутствие ложных срабатываний на kaspi.kz, google.fr, egov.kz, apply.com; бренд в поддомене/домене; опечатки; гомограф `раураl.com`; сокращатели; `.pdf.apk`; правила вердиктов (подтверждение ≥ 90, «не удалось проверить», «низкий риск» только с покрытием фишинга); пороги VT; офлайн-режим; отображение Unicode |
 | `sources.test.ts` | Web Risk: совпадение, `{}`, неверный ключ (400 `API_KEY_INVALID`), 403, 429, квота, 503, тайм-аут, сеть, битый JSON, кэш, ключ в заголовке. URLhaus: подтверждённая вредоносная ссылка, `no_results`, 401, `invalid_url`. VirusTotal: выключен по умолчанию, нужна лицензия, только GET отчёта, 404, квота, лимит/мин, запрет отправки, отправка + анализ. `safeFetch`: блок SSRF |
-| `orchestrator.test.ts` | ссылка не в базах → низкий риск; подтверждённая → опасно; один источник упал — проверка продолжается; без ключей/согласия/для внутренних адресов — ни одного внешнего запроса; токены и пароли не уходят наружу |
+| `orchestrator.test.ts` | без ключей: чистый сайт → низкий риск, домен из открытой базы → опасно, без единого сетевого запроса и даже без согласия; ссылка не в базах → низкий риск; подтверждённая → опасно; один источник упал — проверка продолжается; без ключей/согласия/для внутренних адресов — ни одного внешнего запроса; токены и пароли не уходят наружу |
 | `api.test.ts` | `POST /api/check`: 200, 400 (URL/JSON/схема), 413, 403 (Origin), 415, **429 + Retry-After**; `/api/sources` не раскрывает ключи; `/api/stats` без Supabase; VT submit закрыт |
+| `phishingDatabase.test.ts` | открытая база Phishing.Database: исключение платформ (sites.google.com, github.io…) и официальных доменов брендов, совпадение по родительским доменам, только конкретный арендатор на платформах, загрузка с allowlist-адреса, кэш на диске, отказ от обрезанного списка, честная ошибка без сети |
 | `qr.test.ts` | генерация QR → декодирование ZXing: QR с URL → сканер, QR с текстом → текст; Wi-Fi, tel, mailto, vCard, платёжные QR |
 | `i18n.test.ts` | одинаковые ключи kk/ru, нет пустых строк, совпадают `{параметры}`, 8 уроков × 2 языка полностью, корректность ответов викторины |
 | `supabase.test.ts` | миграция на настоящем Postgres (PGlite): агрегаты, CHECK-ограничения, **RLS — роль anon не может читать/писать** |

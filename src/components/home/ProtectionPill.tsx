@@ -17,8 +17,11 @@ export function ProtectionPill() {
       text = d.home.protectionLocal;
       tone = "warn";
     } else {
-      text = t(n >= 2 ? d.home.protectionActive : d.home.protectionPartial, { n, total });
-      tone = n >= 2 ? "ok" : "warn";
+      // Защита считается активной, если работает хотя бы один источник по фишингу
+      // (локальная база Phishing.Database или Google Web Risk / VirusTotal).
+      const phishingCovered = Boolean(s.phishing_database?.ready || s.google_web_risk.configured);
+      text = t(phishingCovered ? d.home.protectionActive : d.home.protectionPartial, { n, total });
+      tone = phishingCovered ? "ok" : "warn";
     }
   } else if (s === null) {
     text = d.apiErrors.NETWORK;

@@ -120,6 +120,11 @@ export default function SettingsPage() {
           <p className="mt-4 text-sm text-danger-ink">{d.apiErrors.NETWORK}</p>
         ) : (
           <ul className="mt-2 divide-y divide-line">
+            <Row
+              label="Phishing.Database"
+              value={!sources.phishing_database.enabled ? d.settings.notConnected : sources.phishing_database.ready ? d.settings.connected : d.common.loading}
+              tone={sources.phishing_database.ready ? "safe" : sources.phishing_database.enabled ? "warning" : "unknown"}
+            />
             <Row label="Google Web Risk" value={sources.google_web_risk.configured ? d.settings.connected : d.settings.notConnected} tone={sources.google_web_risk.configured ? "safe" : "unknown"} />
             <Row label="URLhaus" value={sources.urlhaus.configured ? d.settings.connected : d.settings.notConnected} tone={sources.urlhaus.configured ? "safe" : "unknown"} />
             <Row

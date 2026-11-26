@@ -4,7 +4,7 @@
  *   выдан из кэша за актуальный.
  * - Навигация: сначала сеть, при отсутствии сети — кэш, затем /offline.
  */
-const VERSION = "cq-v1.0.0";
+const VERSION = "cq-v1.0.1";
 const SHELL = [
   "/",
   "/offline",

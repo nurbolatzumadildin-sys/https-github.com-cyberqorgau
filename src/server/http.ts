@@ -9,6 +9,8 @@ const STATIC_ALLOWED_HOSTS = new Set([
   "webrisk.googleapis.com",
   "urlhaus-api.abuse.ch",
   "www.virustotal.com",
+  // Открытая база Phishing.Database (скачивается целиком, проверка — локально)
+  "raw.githubusercontent.com",
 ]);
 
 function dynamicAllowedHosts(): string[] {

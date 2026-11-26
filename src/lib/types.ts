@@ -13,8 +13,8 @@ export type Verdict = "dangerous" | "suspicious" | "low" | "unverified";
 /** Уровень риска по шкале 0–100: 0–29 низкий, 30–69 средний, 70–100 высокий. */
 export type RiskLevel = "low" | "medium" | "high";
 
-export type SourceId = "google_web_risk" | "urlhaus" | "virustotal";
-export const SOURCE_IDS: SourceId[] = ["google_web_risk", "urlhaus", "virustotal"];
+export type SourceId = "google_web_risk" | "urlhaus" | "virustotal" | "phishing_database";
+export const SOURCE_IDS: SourceId[] = ["phishing_database", "google_web_risk", "urlhaus", "virustotal"];
 
 export type SourceStatus =
   | "ok" // источник ответил корректно
@@ -34,7 +34,8 @@ export type SourceErrorCode =
   | "UPSTREAM"
   | "NETWORK"
   | "BAD_RESPONSE"
-  | "INVALID_REQUEST";
+  | "INVALID_REQUEST"
+  | "NOT_READY";
 
 /** Покрытие источника: какие классы угроз он вообще умеет находить. */
 export type Coverage = "phishing" | "malware" | "unwanted";
@@ -92,7 +93,16 @@ export interface VirusTotalDetails {
   submitAllowed: boolean;
 }
 
-export type SourceDetails = GoogleWebRiskDetails | UrlhausDetails | VirusTotalDetails;
+/** Локальная открытая база фишинговых доменов (Phishing.Database). */
+export interface PhishingDatabaseDetails {
+  kind: "phishing_database";
+  found: boolean;
+  matchedDomain?: string;
+  entries: number;
+  updatedAt?: string;
+}
+
+export type SourceDetails = GoogleWebRiskDetails | UrlhausDetails | VirusTotalDetails | PhishingDatabaseDetails;
 
 export interface SourceResult {
   source: SourceId;
@@ -120,6 +130,7 @@ export type FindingId =
   | "vt_malicious"
   | "vt_flagged_few"
   | "vt_suspicious"
+  | "phishdb_listed"
   | "confirmed_minimum"
   // эвристики
   | "scheme_http"
@@ -245,6 +256,7 @@ export interface ApiError {
 }
 
 export interface SourcesStatus {
+  phishing_database: { enabled: boolean; ready: boolean; entries: number; updatedAt: string | null };
   google_web_risk: { configured: boolean };
   urlhaus: { configured: boolean };
   virustotal: { configured: boolean; enabled: boolean; licenseConfirmed: boolean; submitAllowed: boolean };

@@ -89,6 +89,7 @@ describe("GET /api/sources", () => {
     expect(body.google_web_risk.configured).toBe(true);
     expect(body.urlhaus.configured).toBe(true);
     expect(body.virustotal).toMatchObject({ configured: true, enabled: false, licenseConfirmed: false });
+    expect(body.phishing_database).toMatchObject({ enabled: false, ready: false });
   });
 });
 

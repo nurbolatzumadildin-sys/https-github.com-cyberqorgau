@@ -1,6 +1,7 @@
 import { getConfig } from "@/server/env";
 import { json } from "@/server/http";
 import { limiterBackend } from "@/server/rateLimiter";
+import { phishingDbStatus } from "@/services/phishingDatabaseService";
 import { statsConfigured } from "@/services/statsService";
 import type { SourcesStatus } from "@/lib/types";
 
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const c = getConfig();
   const body: SourcesStatus = {
+    phishing_database: phishingDbStatus(),
     google_web_risk: { configured: Boolean(c.googleWebRiskKey) },
     urlhaus: { configured: Boolean(c.urlhausKey) },
     virustotal: {

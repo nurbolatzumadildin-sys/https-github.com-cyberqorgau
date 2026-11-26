@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { getConfig } from "@/server/env";
 import { resetMemoryLimiter } from "@/server/rateLimiter";
 import { clearWebRiskCache } from "@/services/googleWebRiskService";
+import { __setPhishingDbForTests } from "@/services/phishingDatabaseService";
 import { runCheck } from "@/services/scanOrchestrator";
 import { clearUrlhausCache } from "@/services/urlhausService";
 import { clearVirusTotalCache } from "@/services/virusTotalService";
@@ -27,7 +28,7 @@ describe("scanOrchestrator", () => {
     const out = await run("https://clean-site.example/", m.impl);
     if (!out.ok) throw new Error(out.code);
     expect(out.result.verdict).toBe("low");
-    expect(out.result.sources.map((s) => s.status)).toEqual(["ok", "ok", "not_configured"]);
+    expect(out.result.sources.map((s) => s.status)).toEqual(["disabled", "ok", "ok", "not_configured"]);
   });
 
   it("подтверждённая вредоносная ссылка (URLhaus) → «Опасно»", async () => {
@@ -77,7 +78,7 @@ describe("scanOrchestrator", () => {
     const m = mockFetch({});
     const out = await runCheck({ url: "https://clean-site.example/", consent: true, privacyMode: "full" }, { fetchImpl: m.impl, config: getConfig() });
     if (!out.ok) throw new Error(out.code);
-    expect(out.result.sources.map((s) => s.status)).toEqual(["not_configured", "not_configured", "not_configured"]);
+    expect(out.result.sources.map((s) => s.status)).toEqual(["disabled", "not_configured", "not_configured", "not_configured"]);
     expect(out.result.verdict).toBe("unverified");
     expect(out.result.unverifiedReason).toBe("not_configured");
     expect(out.result.privacy.sentToThirdParties).toBe(false);
@@ -90,7 +91,7 @@ describe("scanOrchestrator", () => {
     if (!out.ok) throw new Error(out.code);
     expect(m.calls).toHaveLength(0);
     expect(out.result.unverifiedReason).toBe("no_consent");
-    expect(out.result.sources.every((s) => s.status === "skipped_no_consent")).toBe(true);
+    expect(out.result.sources.filter((s) => s.source !== "phishing_database").every((s) => s.status === "skipped_no_consent")).toBe(true);
   });
 
   it("внутренние адреса внешним сервисам не передаются", async () => {
@@ -123,5 +124,58 @@ describe("scanOrchestrator", () => {
     const out = await run("javascript:alert(1)", m.impl);
     expect(out).toEqual({ ok: false, code: "UNSUPPORTED_SCHEME" });
     expect(m.calls).toHaveLength(0);
+  });
+
+  describe("локальная база Phishing.Database (без ключей)", () => {
+    const LIST = ["evil-phish.example", "kaspi-bonus.example"];
+    const enableDb = () => {
+      resetEnv({ PHISHING_DB_ENABLED: "true" });
+      __setPhishingDbForTests(LIST);
+    };
+
+    it("без ключей: чистый сайт → «Низкий риск», ссылка никуда не отправлена", async () => {
+      enableDb();
+      const m = mockFetch({});
+      const out = await runCheck({ url: "https://egov.kz/cms/ru", consent: true, privacyMode: "strip_query" }, { fetchImpl: m.impl, config: getConfig() });
+      if (!out.ok) throw new Error(out.code);
+      expect(out.result.sources[0]).toMatchObject({ source: "phishing_database", status: "ok", matched: false });
+      expect(out.result.verdict).toBe("low");
+      expect(out.result.privacy.sentToThirdParties).toBe(false);
+      expect(out.result.localOnly).toBe(false);
+      expect(m.calls).toHaveLength(0);
+    });
+
+    it("без ключей: домен из базы (и его поддомены) → «Опасно», категория phishing", async () => {
+      enableDb();
+      const m = mockFetch({});
+      const out = await runCheck({ url: "https://login.evil-phish.example/verify", consent: true, privacyMode: "strip_query" }, { fetchImpl: m.impl, config: getConfig() });
+      if (!out.ok) throw new Error(out.code);
+      expect(out.result.verdict).toBe("dangerous");
+      expect(out.result.score).toBeGreaterThanOrEqual(90);
+      expect(out.result.categories).toContain("phishing");
+      expect(out.result.findings.map((f) => f.id)).toContain("phishdb_listed");
+      expect(m.calls).toHaveLength(0);
+    });
+
+    it("без согласия на внешние сервисы локальная база всё равно работает", async () => {
+      enableDb();
+      const m = mockFetch({});
+      const out = await runCheck({ url: "http://kaspi-bonus.example/", consent: false, privacyMode: "strip_query" }, { fetchImpl: m.impl, config: getConfig() });
+      if (!out.ok) throw new Error(out.code);
+      expect(out.result.verdict).toBe("dangerous");
+      expect(out.result.privacy.sentToThirdParties).toBe(false);
+      expect(m.calls).toHaveLength(0);
+    });
+
+    // Совпадение по IP проверяется в phishingDatabase.test.ts (lookupHost): в тестах используются
+    // только документационные диапазоны IP, а они считаются зарезервированными и наружу не проверяются.
+
+    it("внутренние адреса в локальной базе не проверяются", async () => {
+      enableDb();
+      const out = await runCheck({ url: "http://192.168.0.1/", consent: true, privacyMode: "strip_query" }, { fetchImpl: mockFetch({}).impl, config: getConfig() });
+      if (!out.ok) throw new Error(out.code);
+      expect(out.result.sources[0].status).toBe("skipped_private");
+      expect(out.result.unverifiedReason).toBe("private_address");
+    });
   });
 });

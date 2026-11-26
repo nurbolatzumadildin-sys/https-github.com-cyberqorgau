@@ -107,6 +107,8 @@ function serverEnv() {
     CQ_DESKTOP: "1",
     API_REQUIRE_ORIGIN: "true",
     RATE_LIMIT_SALT: cfg.RATE_LIMIT_SALT,
+    // Кэш открытой базы фишинговых доменов (обновляется сервером раз в 6 часов)
+    CQ_DATA_DIR: path.join(app.getPath("userData"), "feeds"),
   };
   for (const k of PASS_ENV) if (process.env[k]) env[k] = process.env[k];
   if (env.HTTPS_PROXY || env.https_proxy) env.NODE_USE_ENV_PROXY = "1";

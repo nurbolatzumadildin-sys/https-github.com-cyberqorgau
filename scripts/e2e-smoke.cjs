@@ -48,9 +48,11 @@ async function newCtx(browser, { locale = 'ru', theme = 'dark', vp = { width: 39
   await page.locator('input[type=url]').fill('kaspi-bonus.xyz/login');
   await page.getByRole('button', { name: 'Проверить' }).first().click();
   await page.waitForURL(/\/result\?id=/, { timeout: 15000 });
-  await page.waitForSelector('text=Не удалось проверить');
-  ok('check flow → result page (no keys → «Не удалось проверить»)', true);
-  ok('result explains missing keys', await page.getByText('Источники угроз не подключены на сервере').isVisible());
+  // Без ключей работает локальная база Phishing.Database: адрес с признаками фишинга —
+  // «Подозрительная ссылка»; если база выключена/не загрузилась — «Не удалось проверить».
+  await page.waitForSelector('text=/Подозрительная ссылка|Не удалось проверить/');
+  ok('check flow → result page', true);
+  ok('result lists Phishing.Database source', await page.getByText('Phishing.Database').first().isVisible());
   await page.screenshot({ path: `${OUT}/m-result-unverified.png`, fullPage: true });
   await page.goto(BASE + '/history');
   await page.waitForSelector('main li', { timeout: 10000 }).catch(() => {});
@@ -59,7 +61,7 @@ async function newCtx(browser, { locale = 'ru', theme = 'dark', vp = { width: 39
   await page.getByPlaceholder('Поиск по адресу').fill('nothing-matches-zzz');
   ok('history search filters', await page.getByText('Ничего не найдено').isVisible());
   await page.getByPlaceholder('Поиск по адресу').fill('');
-  await page.getByRole('button', { name: 'Подозрительно' }).click();
+  await page.getByRole('button', { name: 'Опасно', exact: true }).click();
   ok('history verdict filter', await page.getByText('Ничего не найдено').isVisible());
   await page.getByRole('button', { name: 'Все', exact: true }).click();
   await page.screenshot({ path: `${OUT}/m-history.png`, fullPage: true });

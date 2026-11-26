@@ -46,9 +46,11 @@ export const TEST_ENV_KEYS = [
   "RATE_LIMIT_PER_DAY",
   "API_REQUIRE_ORIGIN",
   "SOURCE_TIMEOUT_MS",
+  "PHISHING_DB_ENABLED",
 ];
 
 export function resetEnv(values: Record<string, string> = {}) {
   for (const k of TEST_ENV_KEYS) delete process.env[k];
-  Object.assign(process.env, values);
+  // В тестах локальная база по умолчанию выключена, чтобы не скачивать её из сети.
+  Object.assign(process.env, { PHISHING_DB_ENABLED: "false" }, values);
 }

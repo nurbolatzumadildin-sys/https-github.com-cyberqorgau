@@ -38,8 +38,9 @@ export function useSources(): SourcesStatus | null | undefined {
 
 export function connectedCount(s: SourcesStatus): { n: number; total: number } {
   const vtActive = s.virustotal.configured && s.virustotal.enabled && s.virustotal.licenseConfirmed;
-  const n = Number(s.google_web_risk.configured) + Number(s.urlhaus.configured) + Number(vtActive);
-  return { n, total: vtActive ? 3 : 2 };
+  const local = s.phishing_database?.enabled ? 1 : 0;
+  const n = Number(s.phishing_database?.enabled && s.phishing_database.ready) + Number(s.google_web_risk.configured) + Number(s.urlhaus.configured) + Number(vtActive);
+  return { n, total: 2 + local + (vtActive ? 1 : 0) };
 }
 
 /** Статистика устройства с подпиской на обновления. */

@@ -7,6 +7,7 @@ import { useApp } from "@/store/AppProvider";
 import { APP_VERSION } from "@/lib/version";
 
 const SOURCES = [
+  { name: "Phishing.Database (MIT)", url: "https://github.com/Phishing-Database/Phishing.Database" },
   { name: "Google Web Risk", url: "https://cloud.google.com/web-risk" },
   { name: "URLhaus (abuse.ch)", url: "https://urlhaus.abuse.ch/" },
   { name: "VirusTotal", url: "https://www.virustotal.com/" },

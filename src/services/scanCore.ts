@@ -8,6 +8,7 @@ import { analyzeHeuristics, computeScore, type ScoreContext } from "@/services/r
 import type { ParsedUrl } from "@/services/urlValidationService";
 
 export const SOURCE_COVERAGE: Record<SourceId, Coverage[]> = {
+  phishing_database: ["phishing"],
   google_web_risk: ["phishing", "malware", "unwanted"],
   urlhaus: ["malware"],
   virustotal: ["phishing", "malware"],
@@ -65,7 +66,7 @@ export function buildResult(args: {
 
 /** Локальный (офлайн) анализ — честно помечается как неполная проверка. */
 export function buildOfflineResult(parsed: ParsedUrl): CheckResult {
-  const sources = (["google_web_risk", "urlhaus", "virustotal"] as SourceId[]).map((s) => skippedSource(s, "skipped_offline"));
+  const sources = (["phishing_database", "google_web_risk", "urlhaus", "virustotal"] as SourceId[]).map((s) => skippedSource(s, "skipped_offline"));
   return buildResult({
     parsed,
     sources,

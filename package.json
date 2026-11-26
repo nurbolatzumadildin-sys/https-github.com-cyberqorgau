@@ -1,6 +1,6 @@
 {
   "name": "cyberqorgau",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "CyberQorgau — интеллектуальная система киберзащиты: проверка ссылок, QR-кодов и обучение кибергигиене.",
   "scripts": {
