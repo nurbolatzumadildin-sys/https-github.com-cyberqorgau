@@ -1,0 +1,62 @@
+# Сборка настольного приложения CyberQorgau (electron-builder).
+# Перед сборкой выполните из корня проекта: npm run desktop:prepare
+appId: kz.cyberqorgau.desktop
+productName: CyberQorgau
+copyright: "© 2026 CyberQorgau"
+directories:
+  output: dist
+  buildResources: build
+files:
+  - main.cjs
+  - preload-main.cjs
+  - preload-settings.cjs
+  - settings.html
+  - splash.html
+  - build/icon.png
+  - package.json
+asar: true
+# Встроенный сервер Next.js (standalone) кладётся рядом с приложением: resources/server.
+# electron-builder не копирует node_modules из extraResources — их докладывает build/afterPack.cjs.
+extraResources:
+  - from: ../.next/standalone
+    to: server
+    filter:
+      - "**/*"
+      - "**/.next/**"
+      - "!**/.env*"
+afterPack: build/afterPack.cjs
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  icon: build/icon.ico
+  # Иконка и сведения о версии .exe прописываются в afterPack (resedit) — без Wine.
+  signAndEditExecutable: false
+portable:
+  artifactName: CyberQorgau-${version}-win-x64-portable.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: CyberQorgau
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerLanguages: [ru_RU]
+  language: "1049"
+  deleteAppDataOnUninstall: false
+  artifactName: CyberQorgau-Setup-${version}-win-x64.${ext}
+linux:
+  target: [AppImage]
+  icon: build/icon.png
+  category: Utility
+  artifactName: CyberQorgau-${version}-linux-x64.${ext}
+mac:
+  target: [dmg]
+  icon: build/icon.png
+  category: public.app-category.utilities
+  extendInfo:
+    NSCameraUsageDescription: "Камера используется только для сканирования QR-кодов / Камера тек QR-кодтарды сканерлеу үшін қолданылады"

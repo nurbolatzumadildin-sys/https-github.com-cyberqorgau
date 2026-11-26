@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>CyberQorgau — API</title>
+<style>
+  :root{--bg:#071426;--card:#10243d;--line:rgba(255,255,255,.1);--fg:#fff;--muted:#8ea3bd;--accent:#20D6CF;--danger:#ff6b79;--warn:#ffd166;--safe:#3ee08f}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(60% 40% at 0% 0%,rgba(24,224,122,.16),transparent 60%),radial-gradient(50% 40% at 100% 0%,rgba(47,140,255,.2),transparent 60%),var(--bg);color:var(--fg);font:14px/1.5 "Segoe UI",system-ui,sans-serif;padding:22px}
+  h1{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 40%),var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:15px;margin:0 0 2px}
+  .hint{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+  .hint a{color:var(--accent)}
+  label{display:block;font-weight:600;font-size:13px;margin:10px 0 6px}
+  .row{display:flex;gap:8px;align-items:center}
+  input[type=password],input[type=text],input[type=url]{flex:1;min-width:0;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(7,20,38,.8);color:var(--fg);padding:0 12px;font:13px "Cascadia Mono",Consolas,monospace}
+  input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .state{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .on{background:rgba(62,224,143,.14);color:var(--safe)}
+  .off{background:rgba(255,255,255,.07);color:var(--muted)}
+  .clear{height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);padding:0 10px;cursor:pointer}
+  .check{display:flex;gap:8px;align-items:flex-start;font-weight:500;margin:8px 0}
+  .check input{margin-top:3px;accent-color:var(--accent)}
+  .warn{background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.3);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:12.5px}
+  .actions{display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;margin:0 -22px -22px;padding:14px 22px 18px;background:linear-gradient(to top,var(--bg) 72%,rgba(7,20,38,0));}
+  button.primary{height:44px;padding:0 20px;border:0;border-radius:14px;font-weight:700;font-size:14px;color:#04121f;background:linear-gradient(120deg,#18E07A,#20D6CF,#2F8CFF);cursor:pointer}
+  button.secondary{height:44px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--fg);font-weight:600;cursor:pointer}
+  button:disabled{opacity:.6;cursor:wait}
+  #msg{min-height:20px;font-weight:600;margin:6px 0 0}
+  .ok{color:var(--safe)} .err{color:var(--danger)}
+  .meta{color:var(--muted);font-size:12px;margin-top:6px;word-break:break-all}
+</style>
+</head>
+<body>
+  <h1 data-t="title"></h1>
+  <p class="sub" data-t="sub"></p>
+
+  <div class="card">
+    <h2>Google Web Risk</h2>
+    <p class="hint" data-t="gwrHint"></p>
+    <label for="GOOGLE_WEB_RISK_API_KEY" data-t="key"></label>
+    <div class="row"><input id="GOOGLE_WEB_RISK_API_KEY" type="password" autocomplete="off" spellcheck="false"><span class="state" id="s-GOOGLE_WEB_RISK_API_KEY"></span><button class="clear" data-clear="GOOGLE_WEB_RISK_API_KEY" type="button" data-t="clear"></button></div>
+  </div>
+
+  <div class="card">
+    <h2>URLhaus (abuse.ch)</h2>
+    <p class="hint" data-t="uhHint"></p>
+    <label for="URLHAUS_AUTH_KEY">Auth-Key</label>
+    <div class="row"><input id="URLHAUS_AUTH_KEY" type="password" autocomplete="off" spellcheck="false"><span class="state" id="s-URLHAUS_AUTH_KEY"></span><button class="clear" data-clear="URLHAUS_AUTH_KEY" type="button" data-t="clear"></button></div>
+  </div>
+
+  <div class="card">
+    <h2>VirusTotal</h2>
+    <p class="warn" data-t="vtWarn"></p>
+    <label for="VIRUSTOTAL_API_KEY" data-t="key"></label>
+    <div class="row"><input id="VIRUSTOTAL_API_KEY" type="password" autocomplete="off" spellcheck="false"><span class="state" id="s-VIRUSTOTAL_API_KEY"></span><button class="clear" data-clear="VIRUSTOTAL_API_KEY" type="button" data-t="clear"></button></div>
+    <label class="check"><input type="checkbox" id="VIRUSTOTAL_ENABLED"><span data-t="vtEnable"></span></label>
+    <label class="check"><input type="checkbox" id="VIRUSTOTAL_LICENSE_CONFIRMED"><span data-t="vtLicense"></span></label>
+    <label class="check"><input type="checkbox" id="VIRUSTOTAL_ALLOW_SUBMIT"><span data-t="vtSubmit"></span></label>
+  </div>
+
+  <div class="card">
+    <h2 data-t="sbTitle"></h2>
+    <p class="hint" data-t="sbHint"></p>
+    <label for="SUPABASE_URL">Project URL</label>
+    <div class="row"><input id="SUPABASE_URL" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false"></div>
+    <label for="SUPABASE_SERVICE_ROLE_KEY">service_role key</label>
+    <div class="row"><input id="SUPABASE_SERVICE_ROLE_KEY" type="password" autocomplete="off" spellcheck="false"><span class="state" id="s-SUPABASE_SERVICE_ROLE_KEY"></span><button class="clear" data-clear="SUPABASE_SERVICE_ROLE_KEY" type="button" data-t="clear"></button></div>
+  </div>
+
+  <p class="meta" id="meta"></p>
+  <p id="msg" role="status"></p>
+  <div class="actions">
+    <button class="secondary" id="cancel" type="button" data-t="cancel"></button>
+    <button class="primary" id="save" type="button" data-t="save"></button>
+  </div>
+
+<script>
+(function () {
+  var lang = new URLSearchParams(location.search).get("lang") === "kk" ? "kk" : "ru";
+  document.documentElement.lang = lang;
+  var T = {
+    ru: {
+      title: "Настройки API-ключей",
+      sub: "Ключи хранятся только на этом компьютере в зашифрованном виде и используются встроенным сервером CyberQorgau. Оставьте поле пустым, чтобы не менять ключ.",
+      gwrHint: "Основной источник по фишингу. Google Cloud Console → Web Risk API → Credentials → API key (нужен платёжный аккаунт).",
+      uhHint: "Бесплатно: auth.abuse.ch → войдите и скопируйте Auth-Key. Проверяет распространение вредоносного ПО.",
+      vtWarn: "Public API VirusTotal нельзя использовать в коммерческих целях. Включайте только для личного/некоммерческого использования или с Premium-лицензией.",
+      vtEnable: "Включить VirusTotal (только существующие отчёты)",
+      vtLicense: "Подтверждаю, что использование соответствует условиям VirusTotal",
+      vtSubmit: "Разрешить отправку новых адресов на сканирование (по моему согласию)",
+      sbTitle: "Supabase (необязательно)",
+      sbHint: "Для общей анонимной статистики. Можно не заполнять.",
+      key: "API-ключ", clear: "Удалить", set: "задан", notset: "не задан",
+      cancel: "Закрыть", save: "Сохранить и перезапустить",
+      saving: "Сохраняем и перезапускаем сервер…", saved: "Сохранено. Приложение перезапущено с новыми ключами.", error: "Ошибка: ",
+      enc: "Шифрование: системное хранилище ОС", noenc: "Внимание: системное шифрование недоступно, ключи сохранены без шифрования",
+      data: "Папка данных: ", ver: "Версия "
+    },
+    kk: {
+      title: "API кілттерінің баптаулары",
+      sub: "Кілттер тек осы компьютерде шифрланған түрде сақталады және CyberQorgau ішкі серверінде қолданылады. Кілтті өзгертпеу үшін өрісті бос қалдырыңыз.",
+      gwrHint: "Фишинг бойынша негізгі дереккөз. Google Cloud Console → Web Risk API → Credentials → API key (төлем аккаунты қажет).",
+      uhHint: "Тегін: auth.abuse.ch → кіріп, Auth-Key көшіріңіз. Зиянды бағдарламалардың таралуын тексереді.",
+      vtWarn: "VirusTotal Public API-ді коммерциялық мақсатта пайдалануға болмайды. Тек жеке/коммерциялық емес мақсатта немесе Premium лицензиямен қосыңыз.",
+      vtEnable: "VirusTotal қосу (тек бар есептер)",
+      vtLicense: "Пайдалану VirusTotal шарттарына сәйкес екенін растаймын",
+      vtSubmit: "Жаңа мекенжайларды сканерлеуге жіберуге рұқсат беру (менің келісіміммен)",
+      sbTitle: "Supabase (міндетті емес)",
+      sbHint: "Жалпы анонимді статистика үшін. Толтырмауға болады.",
+      key: "API кілті", clear: "Жою", set: "берілген", notset: "берілмеген",
+      cancel: "Жабу", save: "Сақтау және қайта іске қосу",
+      saving: "Сақтап, серверді қайта іске қосудамыз…", saved: "Сақталды. Қосымша жаңа кілттермен қайта іске қосылды.", error: "Қате: ",
+      enc: "Шифрлау: ОЖ жүйелік қоймасы", noenc: "Назар аударыңыз: жүйелік шифрлау қолжетімсіз, кілттер шифрсыз сақталды",
+      data: "Деректер қалтасы: ", ver: "Нұсқа "
+    }
+  }[lang];
+  document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = T[el.getAttribute("data-t")] || ""; });
+  document.title = T.title;
+
+  var SECRETS = ["GOOGLE_WEB_RISK_API_KEY", "URLHAUS_AUTH_KEY", "VIRUSTOTAL_API_KEY", "SUPABASE_SERVICE_ROLE_KEY"];
+  var cleared = {};
+  var msg = document.getElementById("msg");
+
+  function render(s) {
+    SECRETS.forEach(function (k) {
+      var el = document.getElementById("s-" + k);
+      var on = s.secrets[k] && !cleared[k];
+      el.textContent = on ? T.set : T.notset;
+      el.className = "state " + (on ? "on" : "off");
+      document.getElementById(k).placeholder = on ? "••••••••••••" : "";
+    });
+    ["VIRUSTOTAL_ENABLED", "VIRUSTOTAL_LICENSE_CONFIRMED", "VIRUSTOTAL_ALLOW_SUBMIT"].forEach(function (k) {
+      document.getElementById(k).checked = s.plain[k] === "true";
+    });
+    document.getElementById("SUPABASE_URL").value = s.plain.SUPABASE_URL || "";
+    document.getElementById("meta").textContent = (s.encrypted ? T.enc : T.noenc) + " · " + T.data + s.dataPath + " · " + T.ver + s.version;
+  }
+
+  var state = null;
+  window.cqSettings.get().then(function (s) { state = s; render(s); }).catch(function (e) { msg.className = "err"; msg.textContent = T.error + e.message; });
+
+  document.querySelectorAll("[data-clear]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var k = b.getAttribute("data-clear");
+      cleared[k] = true;
+      document.getElementById(k).value = "";
+      if (state) render(state);
+    });
+  });
+
+  document.getElementById("cancel").addEventListener("click", function () { window.cqSettings.close(); });
+
+  document.getElementById("save").addEventListener("click", function () {
+    var payload = { secrets: {}, plain: {} };
+    SECRETS.forEach(function (k) {
+      var v = document.getElementById(k).value.trim();
+      payload.secrets[k] = v ? v : (cleared[k] ? "" : null);
+    });
+    ["VIRUSTOTAL_ENABLED", "VIRUSTOTAL_LICENSE_CONFIRMED", "VIRUSTOTAL_ALLOW_SUBMIT"].forEach(function (k) {
+      payload.plain[k] = document.getElementById(k).checked ? "true" : "false";
+    });
+    payload.plain.SUPABASE_URL = document.getElementById("SUPABASE_URL").value.trim();
+    var btn = document.getElementById("save");
+    btn.disabled = true;
+    msg.className = ""; msg.textContent = T.saving;
+    window.cqSettings.save(payload).then(function () {
+      return window.cqSettings.get();
+    }).then(function (s) {
+      state = s; cleared = {};
+      SECRETS.forEach(function (k) { document.getElementById(k).value = ""; });
+      render(s);
+      msg.className = "ok"; msg.textContent = T.saved;
+    }).catch(function (e) {
+      msg.className = "err"; msg.textContent = T.error + (e && e.message ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "") : e);
+    }).finally(function () { btn.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "cyberqorgau-desktop",
+  "productName": "CyberQorgau",
+  "version": "1.0.0",
+  "description": "CyberQorgau — интеллектуальная система киберзащиты (настольное приложение)",
+  "author": "CyberQorgau",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64",
+    "dist:linux": "electron-builder --linux",
+    "dist:mac": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "resedit": "^3.1.1"
+  }
+}

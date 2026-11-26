@@ -184,6 +184,45 @@ npm run icons
 
 ---
 
+## 6.1. Настольное приложение (Windows / Linux / macOS)
+
+Папка `desktop/` — оболочка на **Electron**. Внутри работает тот же сервер Next.js (режим `standalone`) на `127.0.0.1:47321`, поэтому приложению не нужен сайт на Vercel: проверка ссылок, история и ключи остаются на компьютере пользователя.
+
+* **API-ключи** вводятся в меню **CyberQorgau → Настройки API-ключей** (или кнопкой на странице «Настройки») и хранятся зашифрованными средствами ОС (`safeStorage`: DPAPI на Windows, Keychain на macOS, libsecret на Linux).
+* **Безопасность окна:** `contextIsolation`, `sandbox`, без Node.js в странице; странице доступна только функция «открыть настройки»; внешние ссылки открываются в системном браузере; камера разрешена только своему адресу и только для QR (без микрофона).
+* **Данные:** `%APPDATA%\CyberQorgau` (Windows), `~/.config/CyberQorgau` (Linux), журнал сервера — в `logs/server.log`.
+
+Сборка (нужен Node.js 22):
+
+```bash
+npm ci && npm --prefix desktop ci
+```
+
+Windows — установщик `CyberQorgau-Setup-…-win-x64.exe` и портативный `CyberQorgau-…-win-x64-portable.exe` в `desktop/dist/`:
+
+```bash
+npm run desktop:win
+```
+
+Linux (AppImage) / macOS (dmg, только на Mac):
+
+```bash
+npm run desktop:linux
+```
+
+```bash
+npm run desktop:mac
+```
+
+Запуск без упаковки (для разработки):
+
+```bash
+npm run desktop:dev
+```
+
+* Установщик NSIS на Linux/macOS требует Wine; на Windows он не нужен. Проще всего собрать его в GitHub Actions: **Actions → Desktop (Windows) → Run workflow** — готовые файлы появятся в артефактах сборки (а при push тега `v1.0.0` — в Releases).
+* Приложение не подписано цифровой подписью, поэтому Windows SmartScreen при первом запуске покажет предупреждение: **«Подробнее» → «Выполнить в любом случае»**. Для распространения подпишите `.exe` сертификатом разработчика.
+
 ## 7. Безопасность самого приложения
 
 * **Ключи только на сервере**; `/api/sources` отдаёт лишь флаги. Ключ Google передаётся в заголовке `X-Goog-Api-Key`, а не в URL.

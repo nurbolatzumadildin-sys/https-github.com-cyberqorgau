@@ -11,3 +11,7 @@ next-env.d.ts
 .DS_Store
 test-results/
 *.zip
+
+# Desktop (Electron)
+desktop/node_modules/
+desktop/dist/

@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronRight, Database, Download, Info, Moon, Palette, RotateCcw, Shield, Sun, Trash2 } from "lucide-react";
+import { ChevronRight, Database, Download, Info, KeyRound, Moon, Palette, RotateCcw, Shield, Sun, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge, Button, Card, Dialog, PageHeader, SectionTitle, Segmented, Toggle } from "@/components/ui/primitives";
 import { useSources } from "@/hooks/useData";
 import { useInstallPrompt } from "@/hooks/useInstallPrompt";
@@ -25,6 +25,8 @@ export default function SettingsPage() {
   const pwa = useInstallPrompt();
   const [confirm, setConfirm] = useState<null | "history" | "stats">(null);
   const [done, setDone] = useState<string | null>(null);
+  const [desktop, setDesktop] = useState(false);
+  useEffect(() => setDesktop(Boolean(window.cqDesktop)), []);
 
   const flash = (key: string) => {
     setDone(key);
@@ -106,7 +108,12 @@ export default function SettingsPage() {
             {d.settings.sources}
           </span>
         </SectionTitle>
-        <p className="text-sm text-muted">{d.settings.sourcesHint}</p>
+        <p className="text-sm text-muted">{desktop ? d.settings.desktopHint : d.settings.sourcesHint}</p>
+        {desktop && (
+          <Button size="sm" className="mt-3" icon={<KeyRound className="size-4" />} onClick={() => window.cqDesktop?.openSettings()}>
+            {d.settings.desktopKeys}
+          </Button>
+        )}
         {sources === undefined ? (
           <div className="cq-skeleton mt-4 h-40 rounded-2xl" />
         ) : sources === null ? (

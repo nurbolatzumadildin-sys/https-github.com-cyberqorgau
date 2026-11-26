@@ -13,7 +13,12 @@
     "icons": "node scripts/generate-icons.mjs",
     "cap:sync": "cap sync android",
     "cap:open": "cap open android",
-    "test:e2e": "node scripts/e2e-smoke.cjs"
+    "test:e2e": "node scripts/e2e-smoke.cjs",
+    "desktop:prepare": "node scripts/build-desktop.mjs",
+    "desktop:dev": "npm run desktop:prepare && npm --prefix desktop start",
+    "desktop:win": "npm run desktop:prepare && npm --prefix desktop run dist:win",
+    "desktop:linux": "npm run desktop:prepare && npm --prefix desktop run dist:linux",
+    "desktop:mac": "npm run desktop:prepare && npm --prefix desktop run dist:mac"
   },
   "engines": {
     "node": ">=20.9.0"

@@ -1,6 +1,6 @@
 // Генерация PNG-иконок PWA/Android из SVG (Playwright + Chromium).
 // Запуск: npm run icons
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -44,6 +44,11 @@ if (existsSync("android/app/src/main/res")) {
   }
 }
 
+// Иконки настольного приложения (Electron): PNG 512 и многоразмерный ICO для Windows
+mkdirSync("desktop/build", { recursive: true });
+targets.push({ file: "desktop/build/icon.png", size: 512, pad: 36, radius: 112 });
+const ICO_SIZES = [16, 24, 32, 48, 64, 128, 256];
+
 mkdirSync("public/icons", { recursive: true });
 mkdirSync("resources", { recursive: true });
 const browser = await chromium.launch();
@@ -56,4 +61,32 @@ for (const t of targets) {
   await page.screenshot({ path: t.file, omitBackground: true, clip: { x: 0, y: 0, width: t.size, height: t.size } });
   console.log("✓", t.file);
 }
+// ICO-контейнер с PNG-изображениями (поддерживается Windows Vista и новее)
+const icoImages = [];
+for (const size of ICO_SIZES) {
+  await page.setViewportSize({ width: size, height: size });
+  const markup = svg(size <= 32 ? 16 : 36, size <= 32 ? 96 : 112).replace("<svg ", `<svg width="${size}" height="${size}" `);
+  await page.setContent(`<html><body style="margin:0;background:transparent">${markup}</body></html>`);
+  icoImages.push({ size, png: await page.screenshot({ omitBackground: true, clip: { x: 0, y: 0, width: size, height: size } }) });
+}
+const header = Buffer.alloc(6);
+header.writeUInt16LE(0, 0);
+header.writeUInt16LE(1, 2);
+header.writeUInt16LE(icoImages.length, 4);
+let offset = 6 + 16 * icoImages.length;
+const dir = icoImages.map(({ size, png }) => {
+  const e = Buffer.alloc(16);
+  e.writeUInt8(size >= 256 ? 0 : size, 0);
+  e.writeUInt8(size >= 256 ? 0 : size, 1);
+  e.writeUInt8(0, 2);
+  e.writeUInt8(0, 3);
+  e.writeUInt16LE(1, 4);
+  e.writeUInt16LE(32, 6);
+  e.writeUInt32LE(png.length, 8);
+  e.writeUInt32LE(offset, 12);
+  offset += png.length;
+  return e;
+});
+writeFileSync("desktop/build/icon.ico", Buffer.concat([header, ...dir, ...icoImages.map((i) => i.png)]));
+console.log("✓ desktop/build/icon.ico", ICO_SIZES.join(","));
 await browser.close();

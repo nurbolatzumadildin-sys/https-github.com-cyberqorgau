@@ -1,0 +1,43 @@
+# Сборка настольного приложения CyberQorgau для Windows: установщик (NSIS) и портативный .exe.
+# Запуск: вкладка Actions → «Desktop (Windows)» → Run workflow, либо push тега v*.
+name: Desktop (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - name: Install web dependencies
+        run: npm ci
+      - name: Install desktop tooling
+        run: npm ci
+        working-directory: desktop
+      - name: Tests
+        run: npm test
+      - name: Build installer and portable exe
+        run: npm run desktop:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CyberQorgau-windows
+          path: desktop/dist/*.exe
+          if-no-files-found: error
+      - name: Publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: desktop/dist/*.exe

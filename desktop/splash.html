@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<title>CyberQorgau</title>
+<style>
+  html,body{height:100%;margin:0}
+  body{display:grid;place-items:center;background:radial-gradient(55% 45% at 0% 0%,rgba(24,224,122,.22),transparent 62%),radial-gradient(50% 42% at 100% 8%,rgba(47,140,255,.26),transparent 62%),#071426;color:#fff;font-family:"Segoe UI",system-ui,sans-serif;text-align:center}
+  .orb{position:relative;width:120px;height:120px;margin:0 auto 22px}
+  .orb::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(32,214,207,.5);animation:p 2.2s ease-out infinite}
+  @keyframes p{from{transform:scale(.8);opacity:.8}to{transform:scale(1.4);opacity:0}}
+  h1{margin:0;font-size:28px;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(100deg,#18E07A,#20D6CF,#2F8CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+  p{margin:8px 0 0;color:#8ea3bd;font-size:14px}
+  .bar{width:180px;height:4px;margin:22px auto 0;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+  .bar i{display:block;width:40%;height:100%;border-radius:4px;background:linear-gradient(90deg,#18E07A,#20D6CF,#2F8CFF);animation:m 1.2s ease-in-out infinite}
+  @keyframes m{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+</style>
+</head>
+<body>
+  <div>
+    <div class="orb">
+      <svg width="120" height="120" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="g" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#18E07A"/><stop offset=".5" stop-color="#20D6CF"/><stop offset="1" stop-color="#2F8CFF"/></linearGradient></defs><path d="M24 3.5 41 9.8v12.6c0 10.9-7.1 18.8-17 22.4-9.9-3.6-17-11.5-17-22.4V9.8z" fill="url(#g)" fill-opacity=".14" stroke="url(#g)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="23.2" cy="22.4" r="7.4" fill="none" stroke="url(#g)" stroke-width="3.2"/><path d="m27.6 27 4.6 4.6" stroke="url(#g)" stroke-width="3.4" stroke-linecap="round"/></svg>
+    </div>
+    <h1>Cyber<span>Qorgau</span></h1>
+    <p>Іске қосылуда… · Запуск…</p>
+    <div class="bar"><i></i></div>
+  </div>
+</body>
+</html>

@@ -41,6 +41,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Настольное приложение (Electron) запускает автономный сервер Next.js.
+  // Для Vercel режим standalone не нужен, поэтому включается только флагом CQ_DESKTOP=1.
+  ...(process.env.CQ_DESKTOP === "1" ? { output: "standalone" as const } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {
